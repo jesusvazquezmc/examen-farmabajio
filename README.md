@@ -10,6 +10,10 @@ Base de datos `farmabajio` creada desde cero con datos de prueba generados por s
 - Git
 - No hace falta instalar MongoDB localmente
 
+Los comandos están escritos para **PowerShell (Windows)** y se corren **desde la raíz del repositorio**. Los scripts de cada parte se montan dentro de los contenedores en `/scripts`, por eso se ejecutan con `docker exec ... mongosh /scripts/archivo.js`. Conviene apagar una parte (`docker compose down`) antes de levantar la siguiente.
+
+Las Partes I y V del examen son teóricas: sus respuestas están en `respuestas.md`.
+
 ## Estructura
 ```
 parte2-recetas/      Parte II: recetas con validación, 10,000 recetas e índice
@@ -18,6 +22,14 @@ parte4-sharding/     Parte IV: clúster con config server, 2 shards y mongos
 capturas/            Capturas de pantalla de cada ejecución
 respuestas.md        Respuestas del examen (Partes I a V)
 ```
+
+| Parte | Contenedores | Puerto en el host |
+|---|---|---|
+| II | `farmabajio-mongo` | 27020 |
+| III | `rs-mongo1`, `rs-mongo2`, `rs-mongo3` | 27031, 27032, 27033 |
+| IV | `sh-cfg1`, `sh-shard1`, `sh-shard2`, `sh-mongos` | 27040 (solo mongos) |
+
+Los puertos no chocan con un MongoDB local en el 27017.
 
 ## Parte II – Recetas (1 servidor)
 ```powershell
@@ -34,11 +46,14 @@ docker compose down
 ```powershell
 cd parte3-replicaset
 docker compose up -d
-docker exec rs-mongo1 mongosh --quiet /scripts/01_iniciar_rs.js
+docker exec rs-mongo1 mongosh --quiet /scripts/01_iniciar_rs.js       # crea rsFarma y muestra PRIMARY/SECONDARY
 docker exec rs-mongo1 mongosh "mongodb://mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rsFarma" --quiet /scripts/03_insertar_primario.js
 docker exec rs-mongo1 mongosh --quiet /scripts/04_leer_secundarios.js
 
-# Caída del primario (si el primario es mongo1) y medición del tiempo
+# Ver los roles en cualquier momento
+docker exec rs-mongo2 mongosh --quiet /scripts/02_estado.js
+
+# Caída del primario y medición del tiempo (si el primario no es mongo1, cambiar rs-mongo1 y CAIDO por el que sea)
 $t0 = Get-Date; docker kill rs-mongo1; docker exec -e CAIDO=mongo1:27017 rs-mongo2 mongosh --quiet /scripts/05_esperar_primario.js; "Tiempo total: {0:N1} s" -f ((Get-Date)-$t0).TotalSeconds
 
 # Regreso del servidor caído
@@ -62,11 +77,13 @@ docker compose up -d
 docker exec sh-cfg1 mongosh --quiet /scripts/01_iniciar_servidores.js  # inicia config server y shards
 Start-Sleep -Seconds 10
 docker exec sh-mongos mongosh --quiet /scripts/02_agregar_shards.js    # registra los shards
-docker exec sh-mongos mongosh --quiet /scripts/03_cargar_ventas.js     # ventas con shard key {folio: "hashed"} + 50,000 ventas
+docker exec sh-mongos mongosh --quiet /scripts/03_cargar_ventas.js     # ventas con shard key {folio: "hashed"} + 50,000 ventas (tarda 2-3 min)
 docker exec sh-mongos mongosh --quiet /scripts/04_consultas.js         # búsqueda por folio vs. por sucursal
 docker exec sh-mongos mongosh --quiet /scripts/05_estado_cluster.js    # resumen del clúster y distribución
 docker compose down
 ```
+
+Si `02_agregar_shards.js` marca un error de conexión, esperar unos segundos más y volver a correrlo.
 
 ## Resultados principales
 - **Validación:** las recetas sin paciente o sin medicamentos se rechazan con `Document failed validation`.
