@@ -78,10 +78,10 @@ MongoDB por defecto acepta cualquier documento, aunque le falten datos. Para una
 
 | Intento | Resultado | Motivo que dio MongoDB |
 |---|---|---|
-| Receta completa | ✅ Se guardó | — |
-| Sin paciente | ❌ Rechazada | `missingProperties: ['paciente']` |
-| Lista de medicamentos vacía | ❌ Rechazada | `minItems: 1`, `numberOfItems: 0` |
-| Sin el campo medicamentos | ❌ Rechazada | `missingProperties: ['medicamentos']` |
+| Receta completa |  Se guardó | — |
+| Sin paciente |  Rechazada | `missingProperties: ['paciente']` |
+| Lista de medicamentos vacía |  Rechazada | `minItems: 1`, `numberOfItems: 0` |
+| Sin el campo medicamentos |  Rechazada | `missingProperties: ['medicamentos']` |
 
 Al final solo quedó **1 receta guardada**, la completa. Probé la lista vacía aparte porque ahí el campo sí existe, pero no trae ningún medicamento; sin la regla `minItems` esa receta se habría colado.
 
