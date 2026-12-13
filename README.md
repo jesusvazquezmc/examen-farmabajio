@@ -12,7 +12,7 @@ Base de datos `farmabajio` creada desde cero con datos de prueba generados por s
 
 Los comandos están escritos para **PowerShell (Windows)** y se corren **desde la raíz del repositorio**. Los scripts de cada parte se montan dentro de los contenedores en `/scripts`, por eso se ejecutan con `docker exec ... mongosh /scripts/archivo.js`. Conviene apagar una parte (`docker compose down`) antes de levantar la siguiente.
 
-Las Partes I y V del examen son teóricas: sus respuestas están en `respuestas.md`.
+Las Partes I y V del examen son teóricas: sus respuestas están en el pdf.
 
 ## Estructura
 ```
@@ -20,7 +20,6 @@ parte2-recetas/      Parte II: recetas con validación, 10,000 recetas e índice
 parte3-replicaset/   Parte III: replica set de 3 nodos y prueba de caída del primario
 parte4-sharding/     Parte IV: clúster con config server, 2 shards y mongos
 capturas/            Capturas de pantalla de cada ejecución
-respuestas.md        Respuestas del examen (Partes I a V)
 ```
 
 | Parte | Contenedores | Puerto en el host |
