@@ -1,0 +1,8 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: farmabajio-mongo
+    ports:
+      - "27020:27017"
+    volumes:
+      - ./scripts:/scripts
