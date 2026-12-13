@@ -1,0 +1,27 @@
+services:
+  cfg1:
+    image: mongo:7
+    container_name: sh-cfg1
+    hostname: cfg1
+    command: ["mongod", "--configsvr", "--replSet", "rsConfig", "--port", "27017", "--bind_ip_all"]
+    volumes: ["./scripts:/scripts"]
+  shard1:
+    image: mongo:7
+    container_name: sh-shard1
+    hostname: shard1
+    command: ["mongod", "--shardsvr", "--replSet", "rsShard1", "--port", "27017", "--bind_ip_all"]
+    volumes: ["./scripts:/scripts"]
+  shard2:
+    image: mongo:7
+    container_name: sh-shard2
+    hostname: shard2
+    command: ["mongod", "--shardsvr", "--replSet", "rsShard2", "--port", "27017", "--bind_ip_all"]
+    volumes: ["./scripts:/scripts"]
+  mongos:
+    image: mongo:7
+    container_name: sh-mongos
+    hostname: mongos
+    command: ["mongos", "--configdb", "rsConfig/cfg1:27017", "--port", "27017", "--bind_ip_all"]
+    ports: ["27040:27017"]
+    depends_on: [cfg1, shard1, shard2]
+    volumes: ["./scripts:/scripts"]
